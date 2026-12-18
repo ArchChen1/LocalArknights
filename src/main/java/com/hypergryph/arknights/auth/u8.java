@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.hypergryph.arknights.ArknightsApplication;
 import com.hypergryph.arknights.core.pojo.Account;
 import com.hypergryph.arknights.core.dao.userDao;
+import com.hypergryph.arknights.core.function.resolveConfig;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -107,17 +108,20 @@ public class u8 {
             }
         }
     }
-    @RequestMapping({"/user/info/v2/agreement_version"})
+    @RequestMapping({"/user/info/v2/agreement_version", "/user/auth/v1/agreement_version"})
     public JSONObject AgreementVersion(HttpServletRequest request) {
         String clientIp = ArknightsApplication.getIpAddr(request);
         ArknightsApplication.LOGGER.info("[/" + clientIp + "] 请求用户协议 /u8/user/info/v2/agreement_version");
         JSONObject result = new JSONObject(true);
         JSONObject data = new JSONObject();
         JSONObject agreementUrl = new JSONObject();
-        agreementUrl.put("childrenPrivacy", "http://127.0.0.1:10029/protocol/plain/ak/children_privacy");
-        agreementUrl.put("privacy", "http://127.0.0.1:10029/protocol/plain/ak/privacy");
-        agreementUrl.put("service", "http://127.0.0.1:10029/protocol/plain/ak/service");
-        agreementUrl.put("updateOverview", "http://127.0.0.1:10029/protocol/plain/ak/overview_of_changes");
+        String server = resolveConfig.server();
+        String authority = server.substring(server.indexOf("://") + 3);
+        String base = authority.contains(":") ? server : server + ":" + resolveConfig.port();
+        agreementUrl.put("childrenPrivacy", base + "/protocol/plain/ak/children_privacy");
+        agreementUrl.put("privacy", base + "/protocol/plain/ak/privacy");
+        agreementUrl.put("service", base + "/protocol/plain/ak/service");
+        agreementUrl.put("updateOverview", base + "/protocol/plain/ak/overview_of_changes");
         data.put("agreementUrl", agreementUrl);
         data.put("authorized", true);
         data.put("isLatestUserAgreement", true);
