@@ -1844,23 +1844,6 @@ public class gacha {
 
     private JSONObject createNewCharacter(String charId, int instId) {
 
-        JSONArray skilsArray = ArknightsApplication.characterJson.getJSONObject(charId).getJSONArray("skills");
-        JSONArray skils = new JSONArray();
-        for (int i = 0; i < skilsArray.size(); i++) {
-            JSONObject new_skils = new JSONObject(true);
-            new_skils.put("skillId", skilsArray.getJSONObject(i).getString("skillId"));
-            new_skils.put("state", 0);
-            new_skils.put("specializeLevel", 0);
-            new_skils.put("completeUpgradeTime", -1);
-
-            if (skilsArray.getJSONObject(i).getJSONObject("unlockCond").getString("phase").equals("PHASE_0")) {
-                new_skils.put("unlock", 1);
-            } else {
-                new_skils.put("unlock", 0);
-            }
-
-            skils.add(new_skils);
-        }
         JSONObject charData = new JSONObject();
         charData.put("charId", charId);
         charData.put("instId", instId);
@@ -1895,8 +1878,9 @@ public class gacha {
         // 模组槽要和官方一致：有 uniequip_001_xxx 就预建两个，否则空对象。
         // 写空 {} 会让 /charBuild/uniequip 的 getJSONObject(equipId) 抛 NPE
         charData.put("equip", com.hypergryph.arknights.core.work.processArray.buildEquipSlots(charId));
-        // 设置语音语言
-        charData.put("voiceLan", "JP");
+        // 语音语种跟随干员表（国服是 CN_MANDARIN），不能写死 JP
+        JSONObject typeDict = ArknightsApplication.charwordTable.getJSONObject("charDefaultTypeDict");
+        charData.put("voiceLan", typeDict == null ? null : typeDict.getString(charId));
         // 默认技能：取第一个已解锁技能的数组下标（官方新干员默认选中一技能），无已解锁技能才是 -1。
         // 写死 -1 会让新获得的干员在干员列表里没有默认技能，必须手动逐个设置。
         int defaultSkillIndex = -1;
@@ -1907,7 +1891,7 @@ public class gacha {
             }
         }
         charData.put("defaultSkillIndex", defaultSkillIndex);
-        charData.put("starMark", skils.isEmpty() ? -1 : 0);
+        charData.put("starMark", skills.isEmpty() ? -1 : 0);
 
         return charData;
     }
