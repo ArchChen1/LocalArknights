@@ -33,6 +33,10 @@ public class SessionInterceptor implements HandlerInterceptor {
         if (request.getRequestURI().startsWith("/admin")) {
             return true;
         }
+        // 客户端可能仍带着上次缓存的旧 secret 头来调 /account/login（身份由 body 里的 token 决定），不能拦
+        if ("/account/login".equals(request.getRequestURI())) {
+            return true;
+        }
         if (userDao.queryAccountBySecret(secret).size() == 1) {
             return true;
         }
