@@ -1897,7 +1897,16 @@ public class gacha {
         charData.put("equip", com.hypergryph.arknights.core.work.processArray.buildEquipSlots(charId));
         // 设置语音语言
         charData.put("voiceLan", "JP");
-        charData.put("defaultSkillIndex", -1);
+        // 默认技能：取第一个已解锁技能的数组下标（官方新干员默认选中一技能），无已解锁技能才是 -1。
+        // 写死 -1 会让新获得的干员在干员列表里没有默认技能，必须手动逐个设置。
+        int defaultSkillIndex = -1;
+        for (int i = 0; i < skills.size(); i++) {
+            if (skills.getJSONObject(i).getIntValue("unlock") == 1) {
+                defaultSkillIndex = i;
+                break;
+            }
+        }
+        charData.put("defaultSkillIndex", defaultSkillIndex);
         charData.put("starMark", skils.isEmpty() ? -1 : 0);
 
         return charData;
