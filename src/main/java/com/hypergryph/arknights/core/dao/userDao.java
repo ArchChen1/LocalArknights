@@ -103,6 +103,13 @@ public class userDao {
         return ArknightsApplication.jdbcTemplate.update(sql, params);
     }
 
+    /** 登录时轮换会话密钥（多端互踢：旧 secret 立即失效） */
+    public static int setSecret(Long uid, String secret) {
+        String sql = "UPDATE account SET `secret` = ? WHERE `uid` = ?";
+        Object[] params = new Object[]{secret, uid};
+        return ArknightsApplication.jdbcTemplate.update(sql, params);
+    }
+
     public static int setAssistCharListData(Long uid, JSONObject assistCharList) {
         String sql = "UPDATE account SET assistCharList = ? WHERE uid = ?";
         Object[] params = new Object[]{JSON.toJSONString(assistCharList, new SerializerFeature[]{SerializerFeature.WriteMapNullValue, SerializerFeature.DisableCircularReferenceDetect}), uid};

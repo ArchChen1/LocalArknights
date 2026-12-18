@@ -1195,9 +1195,13 @@ public class ArknightsApplication {
         @Autowired
         private HttpRequestLoggerInterceptor requestLoggerInterceptor;
 
+        @Autowired
+        private SessionInterceptor sessionInterceptor;
+
         @Override
         public void addInterceptors(InterceptorRegistry registry) {
             registry.addInterceptor(requestLoggerInterceptor);
+            registry.addInterceptor(sessionInterceptor);
         }
 
         // 把所有请求包装成 ContentCachingRequestWrapper，使 afterCompletion 能读到 body
