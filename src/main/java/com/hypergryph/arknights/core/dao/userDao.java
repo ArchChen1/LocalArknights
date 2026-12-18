@@ -18,14 +18,14 @@ public class userDao {
     }
 
     public static String queryPhoneBySecret(String secret) {
-        String sql = "SELECT phone FROM account WHERE secret = ?";
-        List<String> rows = ArknightsApplication.jdbcTemplate.queryForList(sql, String.class, secret);
+        String sql = "SELECT phone FROM account WHERE secret = ? OR session_secret = ?";
+        List<String> rows = ArknightsApplication.jdbcTemplate.queryForList(sql, String.class, secret, secret);
         return rows.isEmpty() ? null : rows.get(0);
     }
 
     public static int queryUidBySecret(String secret) {
-        String sql = "SELECT uid FROM account WHERE secret = ?";
-        List<Integer> rows = ArknightsApplication.jdbcTemplate.queryForList(sql, Integer.class, secret);
+        String sql = "SELECT uid FROM account WHERE secret = ? OR session_secret = ?";
+        List<Integer> rows = ArknightsApplication.jdbcTemplate.queryForList(sql, Integer.class, secret, secret);
         return rows.isEmpty() ? -1 : rows.get(0);
     }
 
@@ -43,9 +43,11 @@ public class userDao {
     }
 
     public static List<Account> queryAccountBySecret(String secret) {
-        String sql = "SELECT * FROM account WHERE secret = ?";
+        // secret = 账号凭证（as.hypergryph token，稳定不变，客户端用来记住账号）
+        // session_secret = 游戏会话密钥（每次 /account/login 轮换，旧端因此掉线）
+        String sql = "SELECT * FROM account WHERE secret = ? OR session_secret = ?";
         BeanPropertyRowMapper<Account> rowMapper = new BeanPropertyRowMapper(Account.class);
-        Object[] params = new Object[] { secret };
+        Object[] params = new Object[] { secret, secret };
         return ArknightsApplication.jdbcTemplate.query(sql, params, rowMapper);
     }
 
@@ -103,10 +105,10 @@ public class userDao {
         return ArknightsApplication.jdbcTemplate.update(sql, params);
     }
 
-    /** 登录时轮换会话密钥（多端互踢：旧 secret 立即失效） */
-    public static int setSecret(Long uid, String secret) {
-        String sql = "UPDATE account SET `secret` = ? WHERE `uid` = ?";
-        Object[] params = new Object[]{secret, uid};
+    /** 签发新的游戏会话密钥（多端互踢：覆盖 session_secret 后旧端下一次请求即 401） */
+    public static int setSessionSecret(Long uid, String sessionSecret) {
+        String sql = "UPDATE account SET `session_secret` = ? WHERE `uid` = ?";
+        Object[] params = new Object[]{sessionSecret, uid};
         return ArknightsApplication.jdbcTemplate.update(sql, params);
     }
 
@@ -170,7 +172,7 @@ public class userDao {
     }
 
     public static int insertTable() {
-        String sql = "\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\nDROP TABLE IF EXISTS `account`;\nCREATE TABLE `account` (\n\t`uid` INT NOT NULL AUTO_INCREMENT,\n\t`phone` VARCHAR ( 255 ) CHARACTER \n\tSET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,\n\t`password` VARCHAR ( 255 ) CHARACTER \n\tSET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,\n\t`secret` VARCHAR ( 255 ) CHARACTER \n\tSET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,\n\t`user` json NULL,\n\t`mails` json NULL,\n\t`assistCharList` json NULL,\n\t`friend` json NULL,\n\t`ban` INT NULL DEFAULT NULL,\n\tPRIMARY KEY USING BTREE ( `uid` ) \n) ENGINE = INNODB AUTO_INCREMENT = 3 CHARACTER \nSET = utf8mb4 COLLATE = utf8mb4_bin ROW_FORMAT = Dynamic;\nSET FOREIGN_KEY_CHECKS = 1;\nALTER TABLE account AUTO_INCREMENT = 10000000;";
+        String sql = "\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\nDROP TABLE IF EXISTS `account`;\nCREATE TABLE `account` (\n\t`uid` INT NOT NULL AUTO_INCREMENT,\n\t`phone` VARCHAR ( 255 ) CHARACTER \n\tSET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,\n\t`password` VARCHAR ( 255 ) CHARACTER \n\tSET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,\n\t`secret` VARCHAR ( 255 ) CHARACTER \n\tSET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,\n\t`session_secret` VARCHAR ( 255 ) CHARACTER \n\tSET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,\n\t`user` json NULL,\n\t`mails` json NULL,\n\t`assistCharList` json NULL,\n\t`friend` json NULL,\n\t`ban` INT NULL DEFAULT NULL,\n\tPRIMARY KEY USING BTREE ( `uid` ) \n) ENGINE = INNODB AUTO_INCREMENT = 3 CHARACTER \nSET = utf8mb4 COLLATE = utf8mb4_bin ROW_FORMAT = Dynamic;\nSET FOREIGN_KEY_CHECKS = 1;\nALTER TABLE account AUTO_INCREMENT = 10000000;";
         return ArknightsApplication.jdbcTemplate.update(sql);
     }
 

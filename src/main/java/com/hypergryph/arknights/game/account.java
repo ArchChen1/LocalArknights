@@ -118,17 +118,21 @@ public class account {
             } catch (Exception e) {
                 LOGGER.warn("[login] 周/月礼包商店重置失败: {}", e.toString());
             }
-            //ArknightsApplication.addSecretForIP(clientIp, secret);
+            // 多端互踢（官服行为）：每次 /account/login 签发新的游戏会话密钥覆盖 session_secret，
+            // 账号凭证（body token / account.secret）保持不变，被踢端回登录界面后仍能记住账号自动重登。
+            String gsSecret = java.util.UUID.randomUUID().toString().replace("-", "");
+            userDao.setSessionSecret(uid, gsSecret);
+            LOGGER.info("[login] uid={} 已签发新会话密钥（旧会话失效）", uid);
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("result", 0);
             data.put("uid", uid);
-            data.put("secret", secret);
-            data.put("token", secret);
+            data.put("secret", gsSecret);
+            data.put("token", gsSecret);
             data.put("serviceLicenseVersion", 0);
             result.put("result", 0);
             result.put("uid", uid);
-            result.put("token", secret);
-            result.put("secret", secret);
+            result.put("token", gsSecret);
+            result.put("secret", gsSecret);
             result.put("serviceLicenseVersion", 0);
             result.put("data", data);
         }

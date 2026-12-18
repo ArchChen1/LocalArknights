@@ -129,16 +129,7 @@ public class user {
         }
 
         Account user = accounts.get(0);
-        // 每次密码登录轮换 secret（官服同款多端互踢）：旧端持有的 secret 立即失效，
-        // 旧端下一次游戏服请求会被 SessionInterceptor 拦成 401 invalid session 并退回登录界面。
-        String token = java.util.UUID.randomUUID().toString().replace("-", "");
-        if (userDao.setSecret(user.getUid(), token) != 1) {
-            JSONObject result = new JSONObject(true);
-            result.put("status", 1);
-            result.put("msg", "Invalid account or password");
-            return result;
-        }
-        ArknightsApplication.LOGGER.info("uid={} 登录成功，已轮换 secret（旧会话失效）", user.getUid());
+        String token = user.getSecret();
 
         JSONObject data = new JSONObject(true);
         data.put("token", token);
