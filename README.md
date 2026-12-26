@@ -6,7 +6,8 @@ Discord服务器:https://discord.gg/9MCwVqfJuH
 ## 集成战略不保证能正常游玩(这几天打肉鸽快打疯了,还是不能完善头痛,想整终末地结果被困死在SRSA了)
 ## 集成战略的得分曲线不保证与官方一致(误差大概在2.91%,不排除极端情况下的巨大误差请谅解)
 ## 集成战略地图生成逻辑不保证与官服完全一致
- ![卫戍协议房间服务实拍](./images/autochess_room.png)
+ ![卫戍协议战斗服务实拍](./images/autochess_helpBattle.png)
+ ![卫戍协议战斗服务实拍](./images/autochess_ob.png)
 ## 支持客户端
 |   设备  | 是否支持  |
 |:-------:|:---:|
@@ -61,9 +62,9 @@ Discord服务器:https://discord.gg/9MCwVqfJuH
 "disableEquipUlk": false //无条件解锁所有组件(只是不用完成任务)注意此操作不可逆
 },
 "gacha": {
-"doubleUpCnt1": 150, //单UP池保底
-"doubleUpCnt2": 300, //双UP池保底1
-"singleUpCnt": 150, //双UP池保底2
+"doubleUpCnt1": 150, //双UP池保底2
+"doubleUpCnt2": 300, //双UP池保底2
+"singleUpCnt": 150, //单UP池保底
 "force6StarPercent": null //强制出6星概率(不受任何东西影响)
 },
 "yostar": {
@@ -97,8 +98,22 @@ Discord服务器:https://discord.gg/9MCwVqfJuH
 "ignoreShopBossKill": false,
 "enableAllChar": false, // 启用肉鸽全角色
 "freeVehicle": true, //载具免费(不消耗)
+"buyCharNoCostHope": false //招募干员不花希望 
 "grantVehicle":{ //开局给予载具
 "rogue_6": "rogue_6_scrap_M_08" // "肉鸽id": "载具id"
+}
+}
+"announce": {
+"localEnabled": true, //使用本地公告
+"disableUpstream": false, //禁用从YJ拉公告·
+"localFile": "data/announce_local/announcements.json", //本地文件位置
+"publicBase": "{server}:{port}", //BaseURL
+"ttl": { //ttl时间
+"list": 60,
+"detail": 300,
+"meta": 300,
+"html": 300,
+"asset": 21600
 }
 }
 ```
@@ -131,9 +146,9 @@ java -jar "hypergryph-0.5.0.0 Alpha.jar"
 |    战斗   | 已完成 | 已完成 | 可能有问题 |
 |  基建   | 修复中 | 能用  | 还有问题但可用 |
 |   剿灭作战  | OK | OK  | 可能有问题 |
-|  生息演算   | 修复中 | 应该能玩  | 缺数据 |
+|  生息演算   | 修复中 | 能玩  | V2(沙洲遗闻)不可玩 |
 |  肉鸽   | 修复中 | 不保证能玩  | 抓数据中 |
-|  卫戍协议   | 抓数据 | 能进图  | 无法买干员 |
+|  卫戍协议   | 修复中 | 能玩  | 有BUG |
 |  危机合约   | OK | OK  | 能玩 |
 
 ## 找朋友借了4个号，结果有2个纯新号(你们知道当实名认证窗口弹出来时的绝望吗)
